@@ -125,6 +125,23 @@ func (s *Scope) Start(name string, component Lifecycle, stage StartStage) error 
 	return nil
 }
 
+// CloseComponent closes and unregisters a single child component without
+// tearing down the rest of the scope. It is a no-op when the component was
+// never started (or was already closed). Closing is idempotent, so a later
+// Scope.Close() may still invoke the component's registered cleanup safely.
+func (s *Scope) CloseComponent(component Lifecycle) error {
+	s.access.Lock()
+	child, loaded := s.children[component]
+	if loaded {
+		delete(s.children, component)
+	}
+	s.access.Unlock()
+	if !loaded {
+		return nil
+	}
+	return child.Close()
+}
+
 func (s *Scope) Close() error {
 	s.access.Lock()
 	s.cancel()

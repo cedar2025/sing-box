@@ -52,6 +52,11 @@ type InboundManager interface {
 	Inbounds() []Inbound
 	Get(tag string) (Inbound, bool)
 	Create(ctx context.Context, router Router, logger log.ContextLogger, tag string, inboundType string, options any) error
+	// Close closes all inbounds managed by this manager without tearing down
+	// the shared router/outbounds. Used for graceful two-phase shutdown.
+	Close() error
+	// Remove stops and unregisters a single inbound by tag, freeing its port.
+	Remove(tag string) error
 }
 
 type InboundContext struct {
